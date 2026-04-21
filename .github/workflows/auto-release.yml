@@ -20,8 +20,8 @@ jobs:
       - name: Get version from file
         id: get_version
         run: |
-          if [ -f "ksyun/common/version.go" ]; then
-            VERSION=$(grep -oP 'SDKVersion\s*=\s*"\K[^"]+' ksyun/common/version.go || echo "")
+          if [ -f "version.go" ]; then
+            VERSION=$(grep -oP 'Version\s*=\s*"\K[^"]+' version.go || echo "")
           fi
 
           if [ -z "$VERSION" ]; then

@@ -1,7 +1,7 @@
 package common
 
-// SDKName is the name of this KSC SDK
-const SDKName = "ksyun-sdk-go"
+// Name is the name of this KSC go common
+const Name = "ksyun-golang-common"
 
-// SDKVersion is the version of this SDK
-const SDKVersion = "2.2.97"
+// Version is the version of this common
+const Version = "1.0.0"
