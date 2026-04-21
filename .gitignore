@@ -1,0 +1,12 @@
+.idea/
+/go_build_*
+out/
+.vscode/
+.vscode/settings.json
+*.sublime*
+*.sum*
+__debug_bin
+.project
+configs/
+logs/
+.claude
