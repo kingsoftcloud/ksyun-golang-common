@@ -5,8 +5,8 @@ import (
 	"strings"
 	"sync"
 
-	"ezone.ksyun.com/ezone/ksyun-online/ksyun-golang-common/util/mapper"
 	"github.com/gin-gonic/gin"
+	"github.com/kingsoftcloud/ksyun-golang-common/util/mapper"
 	"github.com/sirupsen/logrus"
 	"github.com/xxl-job/xxl-job-executor-go"
 )

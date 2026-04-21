@@ -2,9 +2,10 @@ package hook
 
 import (
 	"context"
-	"ezone.ksyun.com/ezone/ksyun-online/ksyun-golang-common/constant"
-	"ezone.ksyun.com/ezone/ksyun-online/ksyun-golang-common/log/api"
+
 	"github.com/google/uuid"
+	"github.com/kingsoftcloud/ksyun-golang-common/constant"
+	"github.com/kingsoftcloud/ksyun-golang-common/log/api"
 	"github.com/sirupsen/logrus"
 )
 

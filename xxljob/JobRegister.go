@@ -2,7 +2,8 @@ package xxljob
 
 import (
 	"context"
-	"ezone.ksyun.com/ezone/ksyun-online/ksyun-golang-common/constant"
+
+	"github.com/kingsoftcloud/ksyun-golang-common/constant"
 	"github.com/sirupsen/logrus"
 	"github.com/xxl-job/xxl-job-executor-go"
 )

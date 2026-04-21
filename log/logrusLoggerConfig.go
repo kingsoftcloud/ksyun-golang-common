@@ -1,18 +1,19 @@
 package log
 
 import (
-	globalConstant "ezone.ksyun.com/ezone/ksyun-online/ksyun-golang-common/constant"
-	"ezone.ksyun.com/ezone/ksyun-online/ksyun-golang-common/log/constant"
-	"ezone.ksyun.com/ezone/ksyun-online/ksyun-golang-common/log/formatter"
 	"fmt"
-	"github.com/gin-gonic/gin"
-	"github.com/lestrrat-go/file-rotatelogs"
-	"github.com/rifflock/lfshook"
-	"github.com/sirupsen/logrus"
 	"net/http"
 	"os"
 	"sort"
 	"time"
+
+	"github.com/gin-gonic/gin"
+	globalConstant "github.com/kingsoftcloud/ksyun-golang-common/constant"
+	"github.com/kingsoftcloud/ksyun-golang-common/log/constant"
+	"github.com/kingsoftcloud/ksyun-golang-common/log/formatter"
+	"github.com/lestrrat-go/file-rotatelogs"
+	"github.com/rifflock/lfshook"
+	"github.com/sirupsen/logrus"
 )
 
 type LoggersConfig struct {

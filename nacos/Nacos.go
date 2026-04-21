@@ -3,7 +3,11 @@ package nacos
 import (
 	"bytes"
 	"errors"
-	"ezone.ksyun.com/ezone/ksyun-online/ksyun-golang-common/util"
+	"strconv"
+	"strings"
+	"sync"
+
+	"github.com/kingsoftcloud/ksyun-golang-common/util"
 	"github.com/nacos-group/nacos-sdk-go/v2/clients"
 	"github.com/nacos-group/nacos-sdk-go/v2/clients/config_client"
 	"github.com/nacos-group/nacos-sdk-go/v2/clients/naming_client"
@@ -11,9 +15,6 @@ import (
 	"github.com/nacos-group/nacos-sdk-go/v2/vo"
 	"github.com/sirupsen/logrus"
 	"github.com/spf13/viper"
-	"strconv"
-	"strings"
-	"sync"
 )
 
 // NacosConfig represents the configuration for NacosMiddleware.

@@ -1,10 +1,11 @@
 package timex
 
 import (
-	"ezone.ksyun.com/ezone/ksyun-online/ksyun-golang-common/util"
 	"fmt"
 	"strconv"
 	"time"
+
+	"github.com/kingsoftcloud/ksyun-golang-common/util"
 )
 
 // CurrTimeGet gets current time in format like 2006-01-02 15:04:05

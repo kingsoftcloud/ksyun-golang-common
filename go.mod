@@ -1,4 +1,4 @@
-module ezone.ksyun.com/ezone/ksyun-online/ksyun-golang-common
+module github.com/kingsoftcloud/ksyun-golang-common
 
 go 1.19
 
@@ -16,7 +16,6 @@ require (
 	github.com/shirou/gopsutil/v3 v3.23.8
 	github.com/sirupsen/logrus v1.9.3
 	github.com/spf13/viper v1.13.0
-	github.com/stretchr/testify v1.8.4
 	github.com/tv42/base58 v1.0.0
 	github.com/xxl-job/xxl-job-executor-go v1.2.0
 	golang.org/x/crypto v0.14.0
@@ -71,7 +70,6 @@ require (
 require (
 	github.com/bytedance/sonic v1.9.1 // indirect
 	github.com/chenzhuoyu/base64x v0.0.0-20221115062448-fe3a3abad311 // indirect
-	github.com/davecgh/go-spew v1.1.1 // indirect
 	github.com/gabriel-vasile/mimetype v1.4.2 // indirect
 	github.com/gin-contrib/sse v0.1.0 // indirect
 	github.com/go-co-op/gocron v1.28.0
@@ -90,7 +88,6 @@ require (
 	github.com/modern-go/concurrent v0.0.0-20180306012644-bacd9c7ef1dd // indirect
 	github.com/modern-go/reflect2 v1.0.2 // indirect
 	github.com/pelletier/go-toml/v2 v2.0.8 // indirect
-	github.com/pmezard/go-difflib v1.0.0 // indirect
 	github.com/power-devops/perfstat v0.0.0-20210106213030-5aafc221ea8c // indirect
 	github.com/shoenig/go-m1cpu v0.1.6 // indirect
 	github.com/tklauser/go-sysconf v0.3.12 // indirect

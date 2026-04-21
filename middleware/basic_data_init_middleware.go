@@ -1,12 +1,13 @@
 package middleware
 
 import (
-	"ezone.ksyun.com/ezone/ksyun-online/ksyun-golang-common/constant"
-	"ezone.ksyun.com/ezone/ksyun-online/ksyun-golang-common/util/ip"
 	"fmt"
+
 	"github.com/apache/skywalking-go/toolkit/trace"
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
+	"github.com/kingsoftcloud/ksyun-golang-common/constant"
+	"github.com/kingsoftcloud/ksyun-golang-common/util/ip"
 	"github.com/sirupsen/logrus"
 )
 

@@ -2,12 +2,13 @@ package formatter
 
 import (
 	"bytes"
-	"ezone.ksyun.com/ezone/ksyun-online/ksyun-golang-common/constant"
 	"fmt"
-	"github.com/sirupsen/logrus"
 	"path"
 	"path/filepath"
 	"strings"
+
+	"github.com/kingsoftcloud/ksyun-golang-common/constant"
+	"github.com/sirupsen/logrus"
 )
 
 const (

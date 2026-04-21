@@ -1,8 +1,8 @@
 package rest
 
 import (
-	"ezone.ksyun.com/ezone/ksyun-online/ksyun-golang-common/util/base"
-	"ezone.ksyun.com/ezone/ksyun-online/ksyun-golang-common/util/timex"
+	"github.com/kingsoftcloud/ksyun-golang-common/util/base"
+	"github.com/kingsoftcloud/ksyun-golang-common/util/timex"
 )
 
 /**

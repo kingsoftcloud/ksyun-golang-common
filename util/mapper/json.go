@@ -2,12 +2,13 @@ package mapper
 
 import (
 	"encoding/json"
-	"ezone.ksyun.com/ezone/ksyun-online/ksyun-golang-common/util"
 	"fmt"
 	"io/ioutil"
 	"os"
 	"path"
 	"strings"
+
+	"github.com/kingsoftcloud/ksyun-golang-common/util"
 )
 
 // / UnmarshalFromString unmarshals v from str.
