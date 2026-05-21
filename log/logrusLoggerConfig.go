@@ -17,6 +17,7 @@ import (
 )
 
 type LoggersConfig struct {
+	HostName       string
 	AppName        string             //系统名称
 	LogPath        string             //日志路径
 	LogLevel       string             //日志级别 info|  debug
@@ -87,11 +88,10 @@ func (logConfig *LoggersConfig) InitLoggersLogger() {
 
 	// 设置日志路径
 	logFilePath := logConfig.LogPath
-	initLogHook(logFilePath, "info", logConfig, logrus.InfoLevel)
-	initLogHook(logFilePath, "error", logConfig, logrus.ErrorLevel)
-	initLogHook(logFilePath, "warn", logConfig, logrus.WarnLevel)
-	initLogHook(logFilePath, "debug", logConfig, logrus.DebugLevel)
-
+	initLogHook(logFilePath, fmt.Sprintf("%s_%s_%s", logConfig.AppName, logConfig.HostName, "info"), logConfig, logrus.InfoLevel)
+	initLogHook(logFilePath, fmt.Sprintf("%s_%s_%s", logConfig.AppName, logConfig.HostName, "error"), logConfig, logrus.ErrorLevel)
+	initLogHook(logFilePath, fmt.Sprintf("%s_%s_%s", logConfig.AppName, logConfig.HostName, "warn"), logConfig, logrus.WarnLevel)
+	initLogHook(logFilePath, fmt.Sprintf("%s_%s_%s", logConfig.AppName, logConfig.HostName, "debug"), logConfig, logrus.DebugLevel)
 }
 
 func initLogHook(logFilePath string, logName string, logConfig *LoggersConfig, level logrus.Level) {
