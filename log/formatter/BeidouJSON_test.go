@@ -20,6 +20,8 @@ func TestBeidouJSON(t *testing.T) {
 		"Authorization":       "sensitive-header",
 	})
 	entry.Message = "update nacosConfig data: sensitive-config"
+	entry.Data["message"] = "business message field"
+	entry.Data["unsupported"] = complex(1, 2)
 	entry.Level = logrus.ErrorLevel
 	entry.Time = time.Date(2026, 12, 8, 12, 0, 0, 0, time.FixedZone("CST", 8*60*60))
 	line, err := (&BeidouJSON{ServiceName: "contact-api", Env: "test"}).Format(entry)
@@ -36,10 +38,13 @@ func TestBeidouJSON(t *testing.T) {
 	for key, want := range map[string]string{
 		"timestamp": "2026-12-08T04:00:00Z", "level": "error", "service_name": "contact-api",
 		"env": "test", "request_id": "req-123", "trace_id": "trace-123", "error_code": "example.failed",
-		"message": entry.Message, "Authorization": "sensitive-header",
+		"message": entry.Message, "Authorization": "sensitive-header", "unsupported": "(1+2i)",
 	} {
 		if data[key] != want {
 			t.Errorf("%s = %v, want %q", key, data[key], want)
 		}
+	}
+	if fields, ok := data["fields"].(map[string]interface{}); !ok || fields["message"] != "business message field" {
+		t.Errorf("business message field was not preserved: %v", data["fields"])
 	}
 }

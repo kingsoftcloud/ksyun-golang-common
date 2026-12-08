@@ -89,10 +89,14 @@ func (logConfig *LoggersConfig) InitLoggersLogger() {
 
 	// 设置日志路径
 	logFilePath := logConfig.LogPath
-	initLogHook(logFilePath, fmt.Sprintf("%s_%s_%s", logConfig.AppName, logConfig.HostName, "info"), logConfig, logrus.InfoLevel)
-	initLogHook(logFilePath, fmt.Sprintf("%s_%s_%s", logConfig.AppName, logConfig.HostName, "error"), logConfig, logrus.ErrorLevel)
-	initLogHook(logFilePath, fmt.Sprintf("%s_%s_%s", logConfig.AppName, logConfig.HostName, "warn"), logConfig, logrus.WarnLevel)
-	initLogHook(logFilePath, fmt.Sprintf("%s_%s_%s", logConfig.AppName, logConfig.HostName, "debug"), logConfig, logrus.DebugLevel)
+	prefix := ""
+	if logConfig.HostName != "" {
+		prefix = fmt.Sprintf("%s_%s_", logConfig.AppName, logConfig.HostName)
+	}
+	initLogHook(logFilePath, prefix+"info", logConfig, logrus.InfoLevel)
+	initLogHook(logFilePath, prefix+"error", logConfig, logrus.ErrorLevel)
+	initLogHook(logFilePath, prefix+"warn", logConfig, logrus.WarnLevel)
+	initLogHook(logFilePath, prefix+"debug", logConfig, logrus.DebugLevel)
 }
 
 func initLogHook(logFilePath string, logName string, logConfig *LoggersConfig, level logrus.Level) {
@@ -261,25 +265,6 @@ func initAccessLog(logConfig *LoggersConfig) gin.HandlerFunc {
 			builder.With(k, v)
 		}
 		entry = entry.WithFields(builder.Build())
-
-		if logConfig.Format == constant.BeidouJSONFormat {
-			entry = entry.WithContext(c.Request.Context()).WithFields(logrus.Fields{
-				globalConstant.HEADER_X_TID: c.GetString(globalConstant.HEADER_X_TID),
-				"method":                    c.Request.Method, "route": c.FullPath(),
-				"status": statusCode, "latency_ms": stop.Sub(start).Milliseconds(), "size": dataLength,
-			})
-			switch {
-			case len(c.Errors) > 0:
-				entry.WithField("error_code", "http.server_error").Error(c.Errors.ByType(gin.ErrorTypePrivate).String())
-			case statusCode >= http.StatusInternalServerError:
-				entry.WithField("error_code", "http.server_error").Error("http.access")
-			case statusCode >= http.StatusBadRequest:
-				entry.Warn("http.access")
-			default:
-				entry.Info("http.access")
-			}
-			return
-		}
 
 		if len(c.Errors) > 0 {
 			entry.Error(c.Errors.ByType(gin.ErrorTypePrivate).String())

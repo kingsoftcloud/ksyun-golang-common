@@ -2,6 +2,7 @@ package formatter
 
 import (
 	"encoding/json"
+	"fmt"
 	"strconv"
 	"time"
 
@@ -52,10 +53,20 @@ func (f *BeidouJSON) Format(entry *logrus.Entry) ([]byte, error) {
 		"request_id": field("request_id", constant.HEADER_X_KSC_REQUEST_ID),
 		"error_code": field("error_code"), "stack_trace": field("stack_trace"),
 	}
+	extra := make(map[string]json.RawMessage, len(entry.Data))
 	for key, value := range entry.Data {
-		if _, reserved := data[key]; !reserved {
-			data[key] = value
+		encoded, err := json.Marshal(value)
+		if err != nil {
+			encoded, _ = json.Marshal(fmt.Sprint(value))
 		}
+		if _, reserved := data[key]; reserved || key == "fields" {
+			extra[key] = encoded
+		} else {
+			data[key] = json.RawMessage(encoded)
+		}
+	}
+	if len(extra) != 0 {
+		data["fields"] = extra
 	}
 	line, err := json.Marshal(data)
 	if err != nil {
