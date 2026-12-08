@@ -1,9 +1,10 @@
 package constant
 
 const (
-	JsonFormat   LogFormat = "jsonFormat"
-	TextFormat   LogFormat = "textFormat"
-	CommonFormat LogFormat = "commonFormat"
+	JsonFormat       LogFormat = "jsonFormat"
+	TextFormat       LogFormat = "textFormat"
+	CommonFormat     LogFormat = "commonFormat"
+	BeidouJSONFormat LogFormat = "beidouJson"
 )
 
 const Hostname = "hostname"

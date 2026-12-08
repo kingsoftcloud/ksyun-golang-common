@@ -19,6 +19,7 @@ import (
 type LoggersConfig struct {
 	HostName       string
 	AppName        string             //系统名称
+	Env            string             //部署环境，用于北斗 JSON 日志
 	LogPath        string             //日志路径
 	LogLevel       string             //日志级别 info|  debug
 	Format         constant.LogFormat //日志格式 json|text | 自定义
@@ -68,7 +69,7 @@ func (logConfig *LoggersConfig) InitLoggersLogger() {
 	logrus.SetReportCaller(true)
 
 	// 设置日志格式
-	formatter := setupLogFormatter(logConfig.Format)
+	formatter := setupLogFormatter(logConfig)
 	logrus.SetFormatter(formatter)
 
 	//输出控制台
@@ -139,7 +140,7 @@ func initLogHook(logFilePath string, logName string, logConfig *LoggersConfig, l
 	}
 
 	// 配置 lfshook
-	formatter := setupLogFormatter(logConfig.Format)
+	formatter := setupLogFormatter(logConfig)
 	newHook := lfshook.NewHook(writeMap, formatter)
 	logrus.AddHook(newHook)
 }
@@ -158,7 +159,7 @@ func initAccessLog(logConfig *LoggersConfig) gin.HandlerFunc {
 	ginLog.SetReportCaller(true)
 
 	// 设置日志格式
-	logFormatter := setupLogFormatter(logConfig.Format)
+	logFormatter := setupLogFormatter(logConfig)
 	ginLog.SetFormatter(logFormatter)
 
 	//输出控制台
@@ -241,6 +242,24 @@ func initAccessLog(logConfig *LoggersConfig) gin.HandlerFunc {
 		//requestId
 		requestId := c.GetString(globalConstant.HEADER_X_KSC_REQUEST_ID)
 
+		if logConfig.Format == constant.BeidouJSONFormat {
+			entry := ginLog.WithContext(c.Request.Context()).WithFields(logrus.Fields{
+				globalConstant.HEADER_X_KSC_REQUEST_ID: requestId,
+				globalConstant.HEADER_X_TID:            c.GetString(globalConstant.HEADER_X_TID),
+				"method":                               c.Request.Method, "route": c.FullPath(),
+				"status": statusCode, "latency_ms": stop.Sub(start).Milliseconds(), "size": dataLength,
+			})
+			switch {
+			case statusCode >= http.StatusInternalServerError:
+				entry.WithField("error_code", "http.server_error").Error("http.access")
+			case statusCode >= http.StatusBadRequest:
+				entry.Warn("http.access")
+			default:
+				entry.Info("http.access")
+			}
+			return
+		}
+
 		entry := ginLog.WithFields(logrus.Fields{
 			globalConstant.HEADER_X_KSC_REQUEST_ID: requestId,
 			constant.StatusCode:                    statusCode,
@@ -276,7 +295,19 @@ func initAccessLog(logConfig *LoggersConfig) gin.HandlerFunc {
 	}
 }
 
-func setupLogFormatter(format constant.LogFormat) logrus.Formatter {
+func setupLogFormatter(config *LoggersConfig) logrus.Formatter {
+	format := config.Format
+	if format == constant.BeidouJSONFormat {
+		hostname := config.HostName
+		if hostname == "" {
+			hostname, _ = os.Hostname()
+		}
+		return &formatter.BeidouJSON{
+			ServiceName: config.AppName,
+			Env:         config.Env,
+			Hostname:    hostname,
+		}
+	}
 	//json 格式
 	if format == constant.JsonFormat {
 		return &logrus.JSONFormatter{
