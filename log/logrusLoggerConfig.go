@@ -242,24 +242,6 @@ func initAccessLog(logConfig *LoggersConfig) gin.HandlerFunc {
 		//requestId
 		requestId := c.GetString(globalConstant.HEADER_X_KSC_REQUEST_ID)
 
-		if logConfig.Format == constant.BeidouJSONFormat {
-			entry := ginLog.WithContext(c.Request.Context()).WithFields(logrus.Fields{
-				globalConstant.HEADER_X_KSC_REQUEST_ID: requestId,
-				globalConstant.HEADER_X_TID:            c.GetString(globalConstant.HEADER_X_TID),
-				"method":                               c.Request.Method, "route": c.FullPath(),
-				"status": statusCode, "latency_ms": stop.Sub(start).Milliseconds(), "size": dataLength,
-			})
-			switch {
-			case statusCode >= http.StatusInternalServerError:
-				entry.WithField("error_code", "http.server_error").Error("http.access")
-			case statusCode >= http.StatusBadRequest:
-				entry.Warn("http.access")
-			default:
-				entry.Info("http.access")
-			}
-			return
-		}
-
 		entry := ginLog.WithFields(logrus.Fields{
 			globalConstant.HEADER_X_KSC_REQUEST_ID: requestId,
 			constant.StatusCode:                    statusCode,
@@ -279,6 +261,25 @@ func initAccessLog(logConfig *LoggersConfig) gin.HandlerFunc {
 			builder.With(k, v)
 		}
 		entry = entry.WithFields(builder.Build())
+
+		if logConfig.Format == constant.BeidouJSONFormat {
+			entry = entry.WithContext(c.Request.Context()).WithFields(logrus.Fields{
+				globalConstant.HEADER_X_TID: c.GetString(globalConstant.HEADER_X_TID),
+				"method":                    c.Request.Method, "route": c.FullPath(),
+				"status": statusCode, "latency_ms": stop.Sub(start).Milliseconds(), "size": dataLength,
+			})
+			switch {
+			case len(c.Errors) > 0:
+				entry.WithField("error_code", "http.server_error").Error(c.Errors.ByType(gin.ErrorTypePrivate).String())
+			case statusCode >= http.StatusInternalServerError:
+				entry.WithField("error_code", "http.server_error").Error("http.access")
+			case statusCode >= http.StatusBadRequest:
+				entry.Warn("http.access")
+			default:
+				entry.Info("http.access")
+			}
+			return
+		}
 
 		if len(c.Errors) > 0 {
 			entry.Error(c.Errors.ByType(gin.ErrorTypePrivate).String())

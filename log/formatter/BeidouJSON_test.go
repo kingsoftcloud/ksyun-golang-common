@@ -26,7 +26,7 @@ func TestBeidouJSON(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if bytes.Count(line, []byte("\n")) != 1 || bytes.Contains(line, []byte("sensitive")) {
+	if bytes.Count(line, []byte("\n")) != 1 {
 		t.Fatalf("unexpected JSON line: %s", line)
 	}
 	var data map[string]interface{}
@@ -36,6 +36,7 @@ func TestBeidouJSON(t *testing.T) {
 	for key, want := range map[string]string{
 		"timestamp": "2026-12-08T04:00:00Z", "level": "error", "service_name": "contact-api",
 		"env": "test", "request_id": "req-123", "trace_id": "trace-123", "error_code": "example.failed",
+		"message": entry.Message, "Authorization": "sensitive-header",
 	} {
 		if data[key] != want {
 			t.Errorf("%s = %v, want %q", key, data[key], want)

@@ -3,7 +3,6 @@ package formatter
 import (
 	"encoding/json"
 	"strconv"
-	"strings"
 	"time"
 
 	"github.com/apache/skywalking-go/toolkit/trace"
@@ -45,23 +44,16 @@ func (f *BeidouJSON) Format(entry *logrus.Entry) ([]byte, error) {
 			spanID = strconv.FormatInt(int64(span), 10)
 		}
 	}
-	message := entry.Message
-	for _, prefix := range []string{"config init end", "init nacos config:", "update nacosconfig data:", "[request]"} {
-		if strings.HasPrefix(strings.ToLower(message), prefix) {
-			message = "log details omitted"
-			break
-		}
-	}
 	data := map[string]interface{}{
 		"timestamp": entry.Time.UTC().Format(time.RFC3339Nano),
-		"level":     entry.Level.String(), "message": message,
+		"level":     entry.Level.String(), "message": entry.Message,
 		"service_name": f.ServiceName, "env": f.Env, "hostname": f.Hostname,
 		"trace_id": traceID, "span_id": spanID,
 		"request_id": field("request_id", constant.HEADER_X_KSC_REQUEST_ID),
 		"error_code": field("error_code"), "stack_trace": field("stack_trace"),
 	}
-	for _, key := range []string{"method", "route", "status", "latency_ms", "size"} {
-		if value, ok := entry.Data[key]; ok {
+	for key, value := range entry.Data {
+		if _, reserved := data[key]; !reserved {
 			data[key] = value
 		}
 	}
