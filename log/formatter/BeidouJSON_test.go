@@ -15,7 +15,7 @@ func TestBeidouJSON(t *testing.T) {
 	entry := logrus.NewEntry(logrus.New()).WithContext(context.WithValue(
 		context.Background(), constant.HEADER_X_KSC_REQUEST_ID, "req-123",
 	)).WithFields(logrus.Fields{
-		constant.HEADER_X_TID: "trace-123",
+		constant.HEADER_X_TID: "d511c7ccf2d911f1a3a0fa163e5edf08.134857.40084762734630001",
 		"error_code":          "example.failed",
 		"Authorization":       "sensitive-header",
 	})
@@ -37,8 +37,9 @@ func TestBeidouJSON(t *testing.T) {
 	}
 	for key, want := range map[string]string{
 		"timestamp": "2026-12-08T04:00:00Z", "level": "error", "service_name": "contact-api",
-		"env": "test", "request_id": "req-123", "trace_id": "trace-123", "error_code": "example.failed",
-		"message": entry.Message, "Authorization": "sensitive-header", "unsupported": "(1+2i)",
+		"env": "test", "request_id": "req-123", "trace_id": "d511c7ccf2d911f1a3a0fa163e5edf08", "error_code": "example.failed",
+		"trace_id_full": "d511c7ccf2d911f1a3a0fa163e5edf08.134857.40084762734630001",
+		"message":       entry.Message, "Authorization": "sensitive-header", "unsupported": "(1+2i)",
 	} {
 		if data[key] != want {
 			t.Errorf("%s = %v, want %q", key, data[key], want)
