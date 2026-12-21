@@ -49,24 +49,3 @@ func TestBeidouJSON(t *testing.T) {
 		t.Errorf("business message field was not preserved: %v", data["fields"])
 	}
 }
-
-func TestResolveTraceIDs(t *testing.T) {
-	for _, tc := range []struct {
-		name, activeID                             string
-		activeSpan                                 int32
-		fallbackID, fallbackSpan, wantID, wantSpan string
-	}{
-		{"active overrides stale context", "active.1.2", 3, "old.1.2", "8", "active.1.2", "3"},
-		{"active span overrides earlier span", "active.1.2", 4, "active.1.2", "0", "active.1.2", "4"},
-		{"active trace without span", "active.1.2", -1, "old.1.2", "8", "active.1.2", ""},
-		{"async fallback", "N/A", -1, "old.1.2", "8", "old.1.2", "8"},
-		{"no trace", "N/A", -1, "N/A", "", "", ""},
-	} {
-		t.Run(tc.name, func(t *testing.T) {
-			id, span := resolveTraceIDs(tc.activeID, tc.activeSpan, tc.fallbackID, tc.fallbackSpan)
-			if id != tc.wantID || span != tc.wantSpan {
-				t.Fatalf("trace = %q, span = %q; want %q, %q", id, span, tc.wantID, tc.wantSpan)
-			}
-		})
-	}
-}

@@ -33,10 +33,19 @@ func (f *BeidouJSON) Format(entry *logrus.Entry) ([]byte, error) {
 		}
 		return ""
 	}
-	traceID, spanID := resolveTraceIDs(
-		trace.GetTraceID(), trace.GetSpanID(),
-		field("trace_id", constant.HEADER_X_TID), field("span_id"),
-	)
+	traceID := field("trace_id", constant.HEADER_X_TID)
+	if traceID == "" || traceID == "N/A" {
+		traceID = ""
+	}
+	spanID := field("span_id")
+	if activeID := trace.GetTraceID(); activeID != "" && activeID != "N/A" {
+		if traceID == "" {
+			traceID = activeID
+		}
+		if span := trace.GetSpanID(); spanID == "" && traceID == activeID && span >= 0 {
+			spanID = strconv.FormatInt(int64(span), 10)
+		}
+	}
 	traceIDPrefix, _, _ := strings.Cut(traceID, ".")
 	data := map[string]interface{}{
 		"timestamp": entry.Time.UTC().Format(time.RFC3339Nano),
@@ -66,20 +75,4 @@ func (f *BeidouJSON) Format(entry *logrus.Entry) ([]byte, error) {
 		return nil, err
 	}
 	return append(line, '\n'), nil
-}
-
-// Prefer the active SkyWalking span. Explicit metadata is a fallback for logs
-// emitted outside an active span, such as asynchronously processed requests.
-func resolveTraceIDs(activeID string, activeSpan int32, fallbackID, fallbackSpan string) (string, string) {
-	if activeID != "" && activeID != "N/A" {
-		spanID := ""
-		if activeSpan >= 0 {
-			spanID = strconv.FormatInt(int64(activeSpan), 10)
-		}
-		return activeID, spanID
-	}
-	if fallbackID == "" || fallbackID == "N/A" {
-		return "", ""
-	}
-	return fallbackID, fallbackSpan
 }
